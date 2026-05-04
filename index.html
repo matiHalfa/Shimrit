@@ -23,10 +23,17 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 
 /* ── OUTER CHROME ── */
-body{font-family:'DM Sans',sans-serif;background:#2C2C2C;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px 12px;}
-.outer{display:flex;gap:20px;align-items:flex-start;}
-.phone-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);text-align:center;margin-bottom:8px;}
-.phone-wrap{display:flex;flex-direction:column;}
+body{font-family:'DM Sans',sans-serif;background:#1E1E1E;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:100vh;padding:16px 12px 32px;}
+
+/* ── VIEW SWITCHER ── */
+.view-switcher{display:flex;gap:0;background:rgba(255,255,255,0.07);border-radius:40px;padding:4px;margin-bottom:16px;flex-shrink:0;}
+.view-tab{padding:10px 28px;border-radius:36px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.5);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;border:none;background:transparent;}
+.view-tab.active{background:#fff;color:#1A2820;box-shadow:0 2px 12px rgba(0,0,0,0.2);}
+
+.outer{position:relative;width:390px;}
+.phone-label{display:none;}
+.phone-wrap{display:none;flex-direction:column;}
+.phone-wrap.active{display:flex;}
 
 /* ── PHONE FRAME ── */
 .phone-frame{
@@ -402,12 +409,16 @@ body{font-family:'DM Sans',sans-serif;background:#2C2C2C;display:flex;justify-co
 </style>
 </head>
 <body>
+<div class="view-switcher">
+  <button class="view-tab active" id="tab-parent" onclick="switchView('parent')">👩 הורה</button>
+  <button class="view-tab" id="tab-sitter" onclick="switchView('sitter')">👩‍🍼 שמרטפית</button>
+</div>
 <div class="outer">
 
 <!-- ═══════════════════════════════════════════════
      PARENT PHONE
 ═══════════════════════════════════════════════ -->
-<div class="phone-wrap">
+<div class="phone-wrap active" id="wrap-parent">
   <div class="phone-label">👩 הורה · Parent View</div>
   <div class="phone-frame" id="parent-app">
     <div class="notch"></div>
@@ -799,7 +810,7 @@ body{font-family:'DM Sans',sans-serif;background:#2C2C2C;display:flex;justify-co
 <!-- ═══════════════════════════════════════════════
      SITTER PHONE
 ═══════════════════════════════════════════════ -->
-<div class="phone-wrap">
+<div class="phone-wrap" id="wrap-sitter">
   <div class="phone-label">👩‍🍼 שמרטפית · Sitter View</div>
   <div class="phone-frame" id="sitter-app">
     <div class="notch"></div>
@@ -1358,6 +1369,14 @@ renderAddedDaysList();
 updateSaveStrip();
 updateSitterHomePreview();
 renderParentCal();
+
+// ── VIEW SWITCHER ──
+function switchView(view){
+  document.getElementById('wrap-parent').classList.toggle('active', view==='parent');
+  document.getElementById('wrap-sitter').classList.toggle('active', view==='sitter');
+  document.getElementById('tab-parent').classList.toggle('active', view==='parent');
+  document.getElementById('tab-sitter').classList.toggle('active', view==='sitter');
+}
 </script>
 </body>
 </html>
