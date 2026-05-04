@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gan · גן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage:#3D6B4F;--sage2:#2A4D37;--sage3:#1A3325;
+  --sage-light:#EBF2ED;--sage-mid:#7FAF90;
+  --warm:#C47B3A;--warm-light:#FDF3E9;--warm2:#E8A265;
+  --cream:#FAF8F4;--cream2:#F2EDE5;
+  --text:#1A2820;--text2:#4A5E54;--text3:#7A9286;
+  --white:#FFFFFF;--red:#D94F4F;--red-light:#FDEAEA;
+  --gold:#C9A84C;--border:rgba(26,40,32,0.1);
+  --border2:rgba(26,40,32,0.06);
+  --shadow:0 2px 20px rgba(26,40,32,0.08);
+  --shadow2:0 8px 40px rgba(26,40,32,0.14);
+  --r:18px;--r2:12px;--r3:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+/* ── OUTER CHROME ── */
+body{font-family:'DM Sans',sans-serif;background:#2C2C2C;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px 12px;}
+.outer{display:flex;gap:20px;align-items:flex-start;}
+.phone-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);text-align:center;margin-bottom:8px;}
+.phone-wrap{display:flex;flex-direction:column;}
+
+/* ── PHONE FRAME ── */
+.phone-frame{
+  width:390px;height:844px;
+  background:var(--cream);
+  border-radius:50px;
+  overflow:hidden;
+  box-shadow:0 40px 80px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.08),inset 0 0 0 2px rgba(0,0,0,0.3);
+  position:relative;
+  display:flex;flex-direction:column;
+  flex-shrink:0;
+}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:37px;background:#111;border-radius:0 0 20px 20px;z-index:200;}
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 0;font-size:12px;font-weight:600;color:var(--text);flex-shrink:0;position:relative;z-index:100;}
+.status-time{font-size:15px;font-weight:700;}
+.status-icons{display:flex;gap:4px;align-items:center;font-size:11px;}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;min-height:0;}
+.screen.active{display:flex;}
+.scrollable{flex:1;overflow-y:auto;}
+.scrollable::-webkit-scrollbar{display:none;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{display:flex;background:var(--white);border-top:1px solid var(--border2);padding:8px 0 26px;flex-shrink:0;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:10px;font-weight:500;color:var(--text3);}
+.nav-item.active .nav-label{color:var(--sage);}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--sage);}
+
+/* ── COMMON COMPONENTS ── */
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--cream2);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);font-size:17px;flex-shrink:0;}
+.btn-primary{width:100%;background:var(--sage);color:#fff;border:none;border-radius:50px;padding:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:transform .1s;}
+.btn-primary:active{transform:scale(0.98);}
+.btn-ghost{background:transparent;color:var(--sage);border:1.5px solid var(--sage);border-radius:50px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sec-title{font-size:15px;font-weight:600;color:var(--text);}
+.sec-link{font-size:12px;color:var(--sage);cursor:pointer;}
+.tag{background:var(--cream2);color:var(--text2);font-size:11px;padding:4px 10px;border-radius:20px;}
+.verified-badge{background:var(--sage-light);color:var(--sage);font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;}
+.emunah-pill{background:var(--sage);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.card{background:var(--white);border-radius:var(--r2);padding:16px;border:1px solid var(--border2);box-shadow:var(--shadow);}
+
+/* ══════════════════════════════════════
+   SPLASH
+══════════════════════════════════════ */
+.splash-screen{background:linear-gradient(170deg,var(--sage3) 0%,var(--sage2) 45%,var(--sage) 100%);justify-content:center;align-items:center;position:relative;overflow:hidden;}
+.splash-orb{position:absolute;border-radius:50%;}
+.splash-orb.a{width:300px;height:300px;background:rgba(196,123,58,.12);top:-80px;right:-100px;}
+.splash-orb.b{width:180px;height:180px;background:rgba(255,255,255,.04);bottom:60px;left:-60px;}
+.splash-content{text-align:center;z-index:1;padding:0 32px;}
+.splash-logo{font-family:'Fraunces',serif;font-size:76px;font-weight:300;color:#fff;letter-spacing:-3px;line-height:1;}
+.splash-logo span{color:var(--warm2);}
+.splash-he{font-size:17px;color:rgba(255,255,255,.4);margin-top:4px;}
+.splash-tag{font-size:15px;color:rgba(255,255,255,.65);margin-top:22px;line-height:1.6;max-width:250px;font-weight:300;}
+.splash-cta{margin-top:44px;background:var(--warm);color:#fff;border:none;border-radius:50px;padding:18px 52px;font-size:16px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 8px 24px rgba(196,123,58,.4);}
+.splash-mode{margin-top:28px;display:flex;gap:14px;justify-content:center;}
+.mode-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);border-radius:50px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.mode-btn:hover,.mode-btn.active{background:rgba(255,255,255,.2);}
+.splash-sub{margin-top:14px;color:rgba(255,255,255,.35);font-size:12px;cursor:pointer;}
+.splash-sub u{color:rgba(255,255,255,.6);}
+
+/* ══════════════════════════════════════
+   HOME (PARENT)
+══════════════════════════════════════ */
+.home-header{background:linear-gradient(155deg,var(--sage3),var(--sage2));padding:14px 20px 24px;flex-shrink:0;}
+.home-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.home-greeting{font-size:12px;color:rgba(255,255,255,.5);}
+.home-name{font-family:'Fraunces',serif;font-size:21px;color:#fff;font-weight:400;}
+.lang-toggle{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:12px;color:rgba(255,255,255,.8);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.em-banner{background:var(--red);border-radius:var(--r2);padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:transform .1s;}
+.em-banner:active{transform:scale(.98);}
+.em-text-main{font-size:14px;font-weight:600;color:#fff;}
+.em-text-sub{font-size:11px;color:rgba(255,255,255,.75);}
+.em-arrow{margin-right:auto;color:rgba(255,255,255,.7);font-size:20px;}
+
+.home-body{padding:16px;}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px;}
+.quick-card{background:var(--white);border-radius:var(--r2);padding:14px;cursor:pointer;border:1px solid var(--border2);box-shadow:var(--shadow);transition:transform .1s;}
+.quick-card:active{transform:scale(.97);}
+.qc-icon{font-size:22px;margin-bottom:7px;}
+.qc-title{font-size:13px;font-weight:600;color:var(--text);}
+.qc-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* sitter card */
+.sitter-card{background:var(--white);border-radius:var(--r);padding:15px;margin-bottom:11px;box-shadow:var(--shadow);cursor:pointer;border:1px solid var(--border2);transition:transform .15s;}
+.sitter-card:active{transform:scale(.98);}
+.sc-top{display:flex;gap:11px;align-items:flex-start;}
+.sc-avatar{width:54px;height:54px;border-radius:15px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.sc-name{font-size:15px;font-weight:600;color:var(--text);}
+.sc-role{font-size:12px;color:var(--text3);margin:2px 0 6px;}
+.sc-stats{display:flex;gap:10px;}
+.sc-stat{font-size:12px;color:var(--text2);}
+.sc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;}
+.sc-footer{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:11px;border-top:1px solid var(--border2);}
+.sc-rate{font-size:15px;font-weight:600;color:var(--text);}
+.sc-rate-unit{font-size:12px;font-weight:400;color:var(--text3);}
+.book-btn{background:var(--sage);color:#fff;border:none;border-radius:25px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* ══════════════════════════════════════
+   CALENDAR SHARED STYLES
+══════════════════════════════════════ */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-month-nav{display:flex;align-items:center;gap:8px;}
+.cal-month-label{font-family:'Fraunces',serif;font-size:18px;font-weight:400;color:var(--text);min-width:130px;text-align:center;}
+.cal-nav-btn{width:32px;height:32px;border-radius:50%;background:var(--cream2);border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:background .15s;}
+.cal-nav-btn:active{background:var(--sage-light);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day-name{text-align:center;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 6px;}
+.cal-cell{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;position:relative;transition:all .15s;user-select:none;}
+.cal-cell.empty{cursor:default;}
+.cal-cell.past{color:var(--text3);cursor:default;opacity:.4;}
+.cal-cell.today{font-weight:700;border:1.5px solid var(--sage-mid);}
+.cal-cell:not(.empty):not(.past):hover{background:var(--sage-light);}
+/* sitter calendar states */
+.cal-cell.avail-full{background:var(--sage);color:#fff;}
+.cal-cell.avail-full:hover{background:var(--sage2);}
+.cal-cell.avail-morn{background:var(--sage-light);color:var(--sage2);}
+.cal-cell.avail-morn:hover{background:#c8e0cc;}
+.cal-cell.avail-eve{background:#FEF3E2;color:#8B5E1A;}
+.cal-cell.avail-eve:hover{background:#fde8c4;}
+/* parent booking states */
+.cal-cell.has-avail{background:var(--sage-light);color:var(--sage2);}
+.cal-cell.has-avail:hover{background:#c8e0cc;}
+.cal-cell.selected-day{background:var(--sage)!important;color:#fff!important;transform:scale(1.1);box-shadow:0 3px 10px rgba(61,107,79,.35);}
+.cal-cell.booked{background:var(--cream2);color:var(--text3);cursor:default;}
+.cal-cell.booked::after{content:'✓';position:absolute;top:1px;right:3px;font-size:8px;color:var(--sage);}
+.cal-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;}
+
+/* time slot picker */
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;}
+.ts-chip{background:var(--cream2);border:1.5px solid transparent;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .15s;}
+.ts-chip.available{background:var(--sage-light);border-color:rgba(61,107,79,.15);}
+.ts-chip.available:hover{border-color:var(--sage);}
+.ts-chip.selected{background:var(--sage);border-color:var(--sage);}
+.ts-chip.selected .ts-time,.ts-chip.selected .ts-label{color:#fff;}
+.ts-chip.unavailable{opacity:.35;cursor:default;}
+.ts-time{font-size:13px;font-weight:600;color:var(--text);}
+.ts-label{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* legend */
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* ══════════════════════════════════════
+   SITTER HOME
+══════════════════════════════════════ */
+.sitter-home-header{background:linear-gradient(155deg,var(--sage3),var(--sage2));padding:14px 20px 20px;flex-shrink:0;}
+.sitter-header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.sitter-greeting{font-size:12px;color:rgba(255,255,255,.5);}
+.sitter-name-hdr{font-family:'Fraunces',serif;font-size:21px;color:#fff;font-weight:400;}
+.sitter-score-row{display:flex;gap:8px;}
+.score-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 12px;font-size:12px;color:rgba(255,255,255,.85);font-weight:500;}
+.score-pill strong{color:#fff;}
+
+.sitter-body{padding:16px;}
+.upcoming-card{background:var(--white);border-radius:var(--r);padding:15px;margin-bottom:11px;border:1px solid var(--border2);box-shadow:var(--shadow);}
+.uc-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+.uc-booking{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border2);}
+.uc-booking:last-child{border-bottom:none;padding-bottom:0;}
+.uc-avatar{width:38px;height:38px;border-radius:11px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.uc-family{font-size:13px;font-weight:600;color:var(--text);}
+.uc-time{font-size:12px;color:var(--text3);margin-top:2px;}
+.uc-amount{margin-right:auto;font-size:14px;font-weight:600;color:var(--sage);}
+
+/* ══════════════════════════════════════
+   SITTER CALENDAR SCREEN
+══════════════════════════════════════ */
+.scal-screen-header{padding:14px 20px 12px;flex-shrink:0;border-bottom:1px solid var(--border2);}
+.scal-title{font-family:'Fraunces',serif;font-size:20px;font-weight:400;color:var(--text);margin-bottom:2px;}
+.scal-sub{font-size:12px;color:var(--text3);}
+.scal-body{padding:16px;}
+
+/* day picker for sitter */
+.day-type-picker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
+.dtp-card{border-radius:var(--r2);padding:12px 8px;text-align:center;cursor:pointer;border:1.5px solid var(--border);background:var(--white);transition:all .15s;}
+.dtp-card:active{transform:scale(.97);}
+.dtp-card.selected{border-color:transparent;}
+.dtp-card.full.selected{background:var(--sage);border-color:var(--sage);}
+.dtp-card.morn.selected{background:var(--sage-light);border-color:var(--sage);}
+.dtp-card.eve.selected{background:#FEF3E2;border-color:var(--warm);}
+.dtp-card.clear.selected{background:var(--red-light);border-color:var(--red);}
+.dtp-icon{font-size:20px;margin-bottom:4px;}
+.dtp-label{font-size:11px;font-weight:600;color:var(--text);}
+.dtp-time{font-size:10px;color:var(--text3);margin-top:2px;}
+.dtp-card.full.selected .dtp-label,.dtp-card.full.selected .dtp-time{color:#fff;}
+
+.save-strip{background:var(--sage-light);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;border:1px solid rgba(61,107,79,.15);}
+.save-strip-text{font-size:13px;color:var(--sage2);}
+.save-strip-count{font-size:13px;font-weight:700;color:var(--sage);}
+.save-strip-btn{background:var(--sage);color:#fff;border:none;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+.added-days-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.added-day-row{display:flex;align-items:center;gap:10px;background:var(--white);border-radius:10px;padding:10px 13px;border:1px solid var(--border2);}
+.adr-date{font-size:13px;font-weight:600;color:var(--text);flex:1;}
+.adr-type{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.adr-type.full{background:var(--sage);color:#fff;}
+.adr-type.morn{background:var(--sage-light);color:var(--sage2);}
+.adr-type.eve{background:#FEF3E2;color:var(--warm);}
+.adr-remove{font-size:18px;color:var(--text3);cursor:pointer;background:none;border:none;line-height:1;}
+
+/* ══════════════════════════════════════
+   PARENT BOOKING CALENDAR
+══════════════════════════════════════ */
+.pcal-header{padding:14px 20px 12px;flex-shrink:0;border-bottom:1px solid var(--border2);}
+.pcal-sitter-mini{display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+.psm-avatar{width:44px;height:44px;border-radius:12px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.psm-name{font-size:15px;font-weight:600;color:var(--text);}
+.psm-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+.pcal-body{padding:16px;}
+
+.avail-summary{background:var(--sage-light);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px;border:1px solid rgba(61,107,79,.15);}
+.avail-summary-text{font-size:13px;color:var(--sage2);}
+.avail-summary-text strong{color:var(--sage);}
+
+.booking-detail-card{background:var(--white);border-radius:var(--r2);padding:15px;border:1px solid var(--border2);margin-top:14px;}
+.bdc-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;}
+.bdc-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border2);}
+.bdc-row:last-child{border-bottom:none;font-weight:600;color:var(--text);}
+.bdc-val{color:var(--text);font-weight:500;}
+
+/* ══════════════════════════════════════
+   PROFILE SCREEN
+══════════════════════════════════════ */
+.profile-hero{background:linear-gradient(170deg,var(--sage3),var(--sage));padding:18px 20px 28px;flex-shrink:0;}
+.ph-top{display:flex;justify-content:space-between;margin-bottom:16px;}
+.ph-main{display:flex;gap:14px;align-items:flex-start;}
+.ph-avatar{width:76px;height:76px;border-radius:20px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;}
+.ph-name{font-size:20px;font-weight:600;color:#fff;font-family:'Fraunces',serif;}
+.ph-role{font-size:13px;color:rgba(255,255,255,.65);margin-top:2px;}
+.ph-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.ph-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;}
+.ph-badge.gold{background:rgba(201,168,76,.25);border-color:rgba(201,168,76,.4);color:#F0C865;}
+.profile-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:-18px 16px 0;position:relative;z-index:1;}
+.pscore{background:var(--white);border-radius:var(--r2);padding:12px 10px;text-align:center;box-shadow:var(--shadow2);border:1px solid var(--border2);}
+.pscore-num{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--text);}
+.pscore-label{font-size:10px;color:var(--text3);margin-top:2px;}
+.profile-body{padding:18px;}
+
+/* trust layers */
+.trust-layer{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:var(--r2);background:var(--white);border:1px solid var(--border2);margin-bottom:7px;}
+.tl-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.tl-icon.g{background:var(--sage-light);}
+.tl-icon.a{background:var(--warm-light);}
+.tl-name{font-size:13px;font-weight:500;color:var(--text);}
+.tl-sub{font-size:11px;color:var(--text3);}
+.tl-check{margin-right:auto;font-size:17px;}
+
+/* voice */
+.voice-card{background:var(--white);border-radius:var(--r2);padding:13px;border:1px solid var(--border2);display:flex;align-items:center;gap:11px;cursor:pointer;margin-bottom:7px;}
+.play-btn{width:38px;height:38px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0;}
+.waveform{flex:1;height:30px;display:flex;align-items:center;gap:2px;}
+.wave-bar{width:3px;border-radius:2px;background:var(--sage-mid);}
+
+/* ai summary */
+.ai-summary{background:var(--sage-light);border-radius:var(--r2);padding:13px;border:1px solid rgba(61,107,79,.15);margin-bottom:14px;}
+.ai-lbl{font-size:11px;font-weight:600;color:var(--sage2);margin-bottom:5px;}
+.ai-text{font-size:13px;color:var(--sage2);line-height:1.7;}
+
+/* reviews */
+.review-item{background:var(--white);border-radius:var(--r2);padding:13px;border:1px solid var(--border2);margin-bottom:7px;}
+.ri-header{display:flex;gap:9px;align-items:center;margin-bottom:7px;}
+.ri-avatar{width:30px;height:30px;border-radius:50%;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.ri-name{font-size:13px;font-weight:600;color:var(--text);}
+.ri-date{font-size:11px;color:var(--text3);}
+.ri-stars{color:var(--gold);font-size:12px;margin-right:auto;}
+.ri-text{font-size:13px;color:var(--text2);line-height:1.6;}
+.ri-signal{margin-top:7px;font-size:12px;color:var(--sage);font-weight:500;}
+
+.book-action-bar{padding:14px 20px 24px;background:var(--white);border-top:1px solid var(--border2);display:flex;gap:9px;flex-shrink:0;}
+
+/* ══════════════════════════════════════
+   EMERGENCY
+══════════════════════════════════════ */
+.em-screen{background:var(--red-light);}
+.em-hero{background:linear-gradient(160deg,#7A1515,var(--red));padding:20px 20px 28px;text-align:center;}
+.pulse-ring{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:34px;position:relative;}
+.pulse-ring::before,.pulse-ring::after{content:'';position:absolute;border:2px solid rgba(255,255,255,.3);border-radius:50%;animation:pulse 2s ease-out infinite;}
+.pulse-ring::before{width:100%;height:100%;}
+.pulse-ring::after{width:145%;height:145%;animation-delay:.5s;}
+@keyframes pulse{0%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(1.5);}}
+.em-title{font-family:'Fraunces',serif;font-size:26px;color:#fff;margin:12px 0 5px;}
+.em-sub{font-size:14px;color:rgba(255,255,255,.75);}
+.em-timer{font-size:13px;color:rgba(255,255,255,.6);margin-top:8px;}
+.em-timer strong{color:#fff;}
+.em-body{padding:16px;}
+.surge-notice{background:rgba(217,79,79,.08);border:1px solid rgba(217,79,79,.2);border-radius:var(--r3);padding:9px 13px;font-size:12px;color:var(--red);margin-bottom:14px;text-align:center;}
+.em-card{background:var(--white);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;border:1px solid var(--border2);display:flex;align-items:center;gap:13px;}
+.em-avatar{width:50px;height:50px;border-radius:13px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.em-name{font-size:14px;font-weight:600;color:var(--text);}
+.em-eta{font-size:12px;color:var(--red);font-weight:600;margin-top:1px;}
+.em-dist{font-size:11px;color:var(--text3);}
+.em-book{background:var(--red);color:#fff;border:none;border-radius:25px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+
+/* ══════════════════════════════════════
+   CONFIRMATION
+══════════════════════════════════════ */
+.confirm-screen{justify-content:center;align-items:center;text-align:center;padding:32px 24px;}
+.confirm-icon{font-size:60px;margin-bottom:8px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.confirm-title{font-family:'Fraunces',serif;font-size:26px;color:var(--text);margin-bottom:7px;}
+.confirm-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:24px;}
+.confirm-detail{background:var(--white);border-radius:var(--r);padding:18px;width:100%;border:1px solid var(--border2);margin-bottom:18px;text-align:right;}
+.cd-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border2);}
+.cd-row:last-child{border-bottom:none;font-weight:600;color:var(--text);}
+.cd-val{color:var(--text);font-weight:500;}
+.gps-notice{background:var(--sage-light);border-radius:var(--r3);padding:9px 13px;font-size:12px;color:var(--sage2);margin-bottom:18px;text-align:center;}
+
+/* ══════════════════════════════════════
+   TRUST CENTER
+══════════════════════════════════════ */
+.tc-screen{}
+.tc-header{padding:14px 20px;display:flex;align-items:center;gap:11px;flex-shrink:0;border-bottom:1px solid var(--border2);}
+.tc-title{font-family:'Fraunces',serif;font-size:20px;font-weight:400;color:var(--text);}
+.tc-body{padding:16px;}
+.emunah-big{background:linear-gradient(135deg,var(--sage2),var(--sage));border-radius:var(--r);padding:22px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.emunah-big::before{content:'';position:absolute;top:-40px;right:-40px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.06);}
+.emunah-score-big{font-family:'Fraunces',serif;font-size:60px;color:#fff;line-height:1;margin-bottom:4px;}
+.emunah-lbl{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:14px;}
+.emunah-bar-wrap{background:rgba(255,255,255,.15);border-radius:4px;height:5px;margin-bottom:5px;}
+.emunah-bar{height:100%;background:var(--warm2);border-radius:4px;}
+.emunah-breakdown{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.6);}
+.tp-card{background:var(--white);border-radius:var(--r2);margin-bottom:9px;overflow:hidden;border:1px solid var(--border2);}
+.tp-hdr{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer;}
+.tp-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.tp-icon.g{background:var(--sage-light);}
+.tp-icon.a{background:var(--warm-light);}
+.tp-title{font-size:13px;font-weight:600;color:var(--text);}
+.tp-sub{font-size:11px;color:var(--text3);}
+.tp-status{margin-right:auto;font-size:12px;font-weight:600;color:var(--sage);}
+.tp-status.p{color:var(--warm);}
+.tp-expand{font-size:13px;color:var(--text3);transition:transform .2s;}
+.tp-body{padding:0 15px 12px;display:none;font-size:13px;color:var(--text2);line-height:1.7;}
+.tp-body.open{display:block;}
+
+/* ══════════════════════════════════════
+   EARNINGS
+══════════════════════════════════════ */
+.earn-header{background:linear-gradient(160deg,var(--sage3),var(--sage2));padding:18px 20px 32px;}
+.earn-title{font-family:'Fraunces',serif;font-size:16px;color:rgba(255,255,255,.65);font-weight:300;margin-bottom:3px;}
+.earn-amount{font-family:'Fraunces',serif;font-size:42px;color:#fff;font-weight:400;line-height:1;}
+.earn-period{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;}
+.earn-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:-18px 16px 0;position:relative;z-index:1;}
+.es{background:var(--white);border-radius:var(--r2);padding:12px 10px;text-align:center;box-shadow:var(--shadow2);border:1px solid var(--border2);}
+.es-num{font-family:'Fraunces',serif;font-size:19px;color:var(--text);}
+.es-lbl{font-size:10px;color:var(--text3);margin-top:2px;}
+.earn-body{padding:18px;}
+.earn-chart{background:var(--white);border-radius:var(--r2);padding:14px;margin-bottom:14px;border:1px solid var(--border2);}
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:70px;margin-bottom:6px;}
+.chart-bar{flex:1;border-radius:3px 3px 0 0;background:var(--sage-light);}
+.chart-bar.active{background:var(--sage);}
+.chart-labels{display:flex;gap:5px;}
+.chart-label{flex:1;text-align:center;font-size:10px;color:var(--text3);}
+.payout-card{background:var(--warm-light);border:1px solid rgba(196,123,58,.2);border-radius:var(--r2);padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:11px;}
+.payout-lbl{font-size:13px;font-weight:600;color:var(--warm);}
+.payout-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.payout-btn{background:var(--warm);color:#fff;border:none;border-radius:25px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+.tr-item{background:var(--white);border-radius:var(--r2);padding:13px;display:flex;align-items:center;gap:11px;border:1px solid var(--border2);margin-bottom:7px;}
+.tr-icon{width:38px;height:38px;border-radius:11px;background:var(--sage-light);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.tr-name{font-size:13px;font-weight:500;color:var(--text);}
+.tr-date{font-size:11px;color:var(--text3);}
+.tr-amount{margin-right:auto;font-size:14px;font-weight:600;color:var(--sage);}
+
+/* ══════════════════════════════════════
+   UTILITIES & ANIMATIONS
+══════════════════════════════════════ */
+.ps-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 9px;}
+.fade-in{animation:fadeIn .3s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.sos-float{position:absolute;bottom:84px;left:18px;width:46px;height:46px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 14px rgba(217,79,79,.45);cursor:pointer;z-index:100;border:2px solid #fff;}
+</style>
+</head>
+<body>
+<div class="outer">
+
+<!-- ═══════════════════════════════════════════════
+     PARENT PHONE
+═══════════════════════════════════════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">👩 הורה · Parent View</div>
+  <div class="phone-frame" id="parent-app">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div style="width:60px"></div>
+      <div class="status-icons"><span>●●● WiFi 🔋</span></div>
+    </div>
+
+    <!-- PARENT: SPLASH -->
+    <div class="screen splash-screen active" id="p-splash">
+      <div class="splash-orb a"></div>
+      <div class="splash-orb b"></div>
+      <div class="splash-content">
+        <div class="splash-logo">Gan<span>.</span></div>
+        <div class="splash-he">גַּן</div>
+        <div class="splash-tag">רשת הבייביסיטרים המהימנה למשפחות ישראליות</div>
+        <button class="splash-cta" onclick="pGoTo('p-home')">בואו נתחיל ←</button>
+        <div class="splash-sub" style="margin-top:16px"><u onclick="pGoTo('p-home')">כבר יש לי חשבון</u></div>
+      </div>
+    </div>
+
+    <!-- PARENT: HOME -->
+    <div class="screen" id="p-home">
+      <div class="home-header">
+        <div class="home-topbar">
+          <div>
+            <div class="home-greeting">בוקר טוב,</div>
+            <div class="home-name">תמר 👋</div>
+          </div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <div class="lang-toggle">EN</div>
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer">💰</div>
+          </div>
+        </div>
+        <div class="em-banner" onclick="pGoTo('p-emergency')">
+          <span style="font-size:21px">🆘</span>
+          <div>
+            <div class="em-text-main">צריכה בייביסיטר עכשיו?</div>
+            <div class="em-text-sub">מצב חירום · 3 זמינים ליד</div>
+          </div>
+          <div class="em-arrow">›</div>
+        </div>
+      </div>
+      <div class="scrollable">
+        <div class="home-body">
+          <div class="quick-grid">
+            <div class="quick-card" onclick="pGoTo('p-search')"><div class="qc-icon">🔍</div><div class="qc-title">מצאי בייביסיטר</div><div class="qc-sub">עיוני ב-23 ליד</div></div>
+            <div class="quick-card" onclick="pGoTo('p-trust')"><div class="qc-icon">🛡️</div><div class="qc-title">מרכז אמון</div><div class="qc-sub">אמת ובדקי אמון</div></div>
+            <div class="quick-card" onclick="pGoTo('p-confirm')"><div class="qc-icon">📅</div><div class="qc-title">ההזמנות שלי</div><div class="qc-sub">2 קרובות</div></div>
+            <div class="quick-card"><div class="qc-icon">⭐</div><div class="qc-title">המועדפות שלי</div><div class="qc-sub">3 שמורות</div></div>
+          </div>
+          <div class="section-hdr"><div class="sec-title">מומלצות עבור ליאור</div><div class="sec-link" onclick="pGoTo('p-search')">ראי הכל</div></div>
+
+          <div class="sitter-card fade-in" onclick="pGoTo('p-profile')">
+            <div class="sc-top">
+              <div class="sc-avatar">👩‍🦰</div>
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+                  <span class="sc-name">מאיה לוי</span>
+                  <span class="verified-badge">✓ מאומתת</span>
+                </div>
+                <div class="sc-role">בייביסיטר · רמת אביב</div>
+                <div class="sc-stats"><span class="sc-stat">⭐ 4.97</span><span class="sc-stat">📍 0.4ק"מ</span><span class="sc-stat">🔁 47 פגישות</span></div>
+              </div>
+              <div class="emunah-pill">91</div>
+            </div>
+            <div class="sc-tags">
+              <span class="tag">🏃 משחק פעיל</span><span class="tag">🌙 מומחית שינה</span><span class="tag">📚 חינוכי</span>
+            </div>
+            <div class="sc-footer">
+              <div class="sc-rate">₪55 <span class="sc-rate-unit">/שעה</span></div>
+              <button class="book-btn" onclick="event.stopPropagation();pGoTo('p-booking-cal')">הזמיני ←</button>
+            </div>
+          </div>
+
+          <div class="sitter-card fade-in" onclick="pGoTo('p-profile')" style="animation-delay:.08s">
+            <div class="sc-top">
+              <div class="sc-avatar">👩‍🎓</div>
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+                  <span class="sc-name">נועה כהן</span>
+                  <span class="verified-badge">✓ מאומתת</span>
+                </div>
+                <div class="sc-role">מוסמכת · חינוך לגיל הרך</div>
+                <div class="sc-stats"><span class="sc-stat">⭐ 5.0</span><span class="sc-stat">📍 0.8ק"מ</span><span class="sc-stat">🔁 112 פגישות</span></div>
+              </div>
+              <div class="emunah-pill">97</div>
+            </div>
+            <div class="sc-footer">
+              <div class="sc-rate">₪70 <span class="sc-rate-unit">/שעה</span></div>
+              <button class="book-btn" onclick="event.stopPropagation();pGoTo('p-booking-cal')">הזמיני ←</button>
+            </div>
+          </div>
+
+          <div style="background:var(--white);border-radius:var(--r2);padding:14px;border:1px solid var(--border2);display:flex;gap:11px;align-items:center;margin-bottom:20px">
+            <div style="font-size:28px">👩👨👩‍🦱</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--text)">4 משפחות חולקות את מאיה</div>
+              <div style="font-size:12px;color:var(--text3)">קבוצת הורים מהימנים - פלורנטין</div>
+            </div>
+            <div style="margin-right:auto;font-size:18px;color:var(--text3)">›</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-label">בית</span><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="pGoTo('p-search')"><span class="nav-icon">🔍</span><span class="nav-label">חיפוש</span></div>
+        <div class="nav-item" onclick="pGoTo('p-emergency')"><span class="nav-icon">🆘</span><span class="nav-label">דחוף</span></div>
+        <div class="nav-item" onclick="pGoTo('p-trust')"><span class="nav-icon">🛡️</span><span class="nav-label">אמון</span></div>
+        <div class="nav-item"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span></div>
+      </div>
+      <div class="sos-float" onclick="alert('🆘 SOS הופעל · שירותי חירום ואנשי קשר קיבלו הודעה')">🆘</div>
+    </div>
+
+    <!-- PARENT: SEARCH -->
+    <div class="screen" id="p-search">
+      <div style="padding:14px 20px 10px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px">
+          <button class="back-btn" onclick="pGoTo('p-home')">←</button>
+          <span style="font-family:'Fraunces',serif;font-size:19px;font-weight:400;color:var(--text)">מצאי בייביסיטר</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;background:var(--white);border:1.5px solid var(--border);border-radius:50px;padding:11px 15px;margin-bottom:10px">
+          <span style="font-size:17px;color:var(--text3)">🔍</span>
+          <input style="flex:1;border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:transparent;direction:rtl;" placeholder="שם, אזור, או מיומנות...">
+        </div>
+        <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:4px" id="p-filters">
+          <div class="tag" style="cursor:pointer;background:var(--sage);color:#fff;white-space:nowrap;padding:7px 13px">הכל</div>
+          <div class="tag" style="cursor:pointer;white-space:nowrap;padding:7px 13px">קרוב</div>
+          <div class="tag" style="cursor:pointer;white-space:nowrap;padding:7px 13px">מדורגות גבוה</div>
+          <div class="tag" style="cursor:pointer;white-space:nowrap;padding:7px 13px">זמינה עכשיו</div>
+          <div class="tag" style="cursor:pointer;white-space:nowrap;padding:7px 13px">CPR</div>
+        </div>
+      </div>
+      <div class="scrollable" style="padding:0 16px 16px">
+        <div style="background:linear-gradient(135deg,#B8D0B0,#8AB89A);border-radius:var(--r2);height:140px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.9);border-radius:7px;padding:5px 9px;font-size:11px;font-weight:600;color:var(--sage2)">23 בייביסיטרים ברמת אביב</div>
+        </div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:12px">23 בייביסיטרים מאומתות ליד</div>
+        <div class="sitter-card" onclick="pGoTo('p-profile')">
+          <div class="sc-top">
+            <div class="sc-avatar">👩‍🦰</div>
+            <div style="flex:1"><div style="display:flex;align-items:center;gap:7px;margin-bottom:2px"><span class="sc-name">מאיה לוי</span><span class="verified-badge">✓ מאומתת</span></div><div class="sc-role">0.4ק"מ · רמת אביב</div><div class="sc-stats"><span class="sc-stat">⭐ 4.97</span><span class="sc-stat">🔁 47x</span></div></div>
+            <div class="emunah-pill">91</div>
+          </div>
+          <div class="sc-footer">
+            <div class="sc-rate">₪55 <span class="sc-rate-unit">/שעה</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();pGoTo('p-booking-cal')">הזמיני ←</button>
+          </div>
+        </div>
+        <div class="sitter-card" onclick="pGoTo('p-profile')">
+          <div class="sc-top">
+            <div class="sc-avatar">👩‍🎓</div>
+            <div style="flex:1"><div style="display:flex;align-items:center;gap:7px;margin-bottom:2px"><span class="sc-name">נועה כהן</span><span class="verified-badge">✓ מאומתת</span></div><div class="sc-role">0.8ק"מ · אבן גבירול</div><div class="sc-stats"><span class="sc-stat">⭐ 5.0</span><span class="sc-stat">🔁 112x</span></div></div>
+            <div class="emunah-pill">97</div>
+          </div>
+          <div class="sc-footer">
+            <div class="sc-rate">₪70 <span class="sc-rate-unit">/שעה</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();pGoTo('p-booking-cal')">הזמיני ←</button>
+          </div>
+        </div>
+        <div class="sitter-card" onclick="pGoTo('p-profile')">
+          <div class="sc-top">
+            <div class="sc-avatar">👩</div>
+            <div style="flex:1"><div style="display:flex;align-items:center;gap:7px;margin-bottom:2px"><span class="sc-name">שירה כץ</span><span class="verified-badge">✓ מאומתת</span></div><div class="sc-role">1.1ק"מ · פלורנטין</div><div class="sc-stats"><span class="sc-stat">⭐ 4.85</span><span class="sc-stat">🔁 29x</span></div></div>
+            <div class="emunah-pill">84</div>
+          </div>
+          <div class="sc-footer">
+            <div class="sc-rate">₪42 <span class="sc-rate-unit">/שעה</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();pGoTo('p-booking-cal')">הזמיני ←</button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="pGoTo('p-home')"><span class="nav-icon">🏠</span><span class="nav-label">בית</span></div>
+        <div class="nav-item active"><span class="nav-icon">🔍</span><span class="nav-label">חיפוש</span><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="pGoTo('p-emergency')"><span class="nav-icon">🆘</span><span class="nav-label">דחוף</span></div>
+        <div class="nav-item" onclick="pGoTo('p-trust')"><span class="nav-icon">🛡️</span><span class="nav-label">אמון</span></div>
+        <div class="nav-item"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span></div>
+      </div>
+    </div>
+
+    <!-- PARENT: PROFILE -->
+    <div class="screen" id="p-profile">
+      <div class="profile-hero">
+        <div class="ph-top">
+          <button class="back-btn" style="background:rgba(255,255,255,.15);color:#fff" onclick="pGoTo('p-home')">←</button>
+          <div style="display:flex;gap:7px"><button class="back-btn" style="background:rgba(255,255,255,.15);color:#fff">❤️</button><button class="back-btn" style="background:rgba(255,255,255,.15);color:#fff">↗️</button></div>
+        </div>
+        <div class="ph-main">
+          <div class="ph-avatar">👩‍🦰</div>
+          <div>
+            <div class="ph-name">מאיה לוי</div>
+            <div class="ph-role">בייביסיטר · רמת אביב</div>
+            <div class="ph-badges">
+              <span class="ph-badge">✓ תעודת זהות מאומתת</span>
+              <span class="ph-badge">✓ רקע נקי</span>
+              <span class="ph-badge gold">⭐ Top Sitter</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-scores">
+        <div class="pscore"><div class="pscore-num" style="color:var(--sage)">91</div><div class="pscore-label">ציון אמונה</div></div>
+        <div class="pscore"><div class="pscore-num">97%</div><div class="pscore-label">מזמינים שוב</div></div>
+        <div class="pscore"><div class="pscore-num">47</div><div class="pscore-label">פגישות</div></div>
+      </div>
+      <div class="scrollable" style="margin-top:10px">
+        <div class="profile-body">
+          <div class="ps-label">הקדמה קולית</div>
+          <div class="voice-card" onclick="playVoice('p')">
+            <div class="play-btn" id="p-play-btn">▶</div>
+            <div class="waveform" id="p-waveform"></div>
+            <div style="font-size:12px;color:var(--text3)">0:28</div>
+          </div>
+          <div class="ai-summary">
+            <div class="ai-lbl">🤖 סיכום אמון AI</div>
+            <div class="ai-text">מאיה טיפלה ב-47 ילדים ברמת אביב במשך 22 חודשים. הורים מציינים שוב ושוב את סבלנותה ויצירתיותה. 97% הזמינו שוב.</div>
+          </div>
+          <div class="ps-label">אימות אמון</div>
+          <div class="trust-layer"><div class="tl-icon g">🪪</div><div><div class="tl-name">תעודת זהות ישראלית מאומתת</div><div class="tl-sub">תעודת זהות · זיהוי פנים</div></div><div class="tl-check">✅</div></div>
+          <div class="trust-layer"><div class="tl-icon g">🔍</div><div><div class="tl-name">בדיקת רקע</div><div class="tl-sub">תעודת יושר מאומתת</div></div><div class="tl-check">✅</div></div>
+          <div class="trust-layer"><div class="tl-icon g">🎓</div><div><div class="tl-name">CPR מוסמכת</div><div class="tl-sub">מד"א · פג תוקף 2026</div></div><div class="tl-check">✅</div></div>
+          <div class="ps-label">ביקורות אחרונות</div>
+          <div class="review-item">
+            <div class="ri-header"><div class="ri-avatar">👩</div><div><div class="ri-name">תמר כ.</div><div class="ri-date">לפני שבועיים</div></div><div class="ri-stars" style="margin-right:auto">★★★★★</div></div>
+            <div class="ri-text">"מאיה פשוט מדהימה. הבן שלי בכה כשהיא עזבה. הזמנו אותה 6 פעמים."</div>
+            <div class="ri-signal">😊 הילד היה מאושר מאוד</div>
+          </div>
+          <div class="review-item">
+            <div class="ri-header"><div class="ri-avatar">👨</div><div><div class="ri-name">דוד מ.</div><div class="ri-date">לפני חודש</div></div><div class="ri-stars" style="margin-right:auto">★★★★★</div></div>
+            <div class="ri-text">"אמינה, חמה, הבת שלנו אוהבת אותה. התראת GPS עם ההגעה נתנה לנו שקט."</div>
+            <div class="ri-signal">🔁 הוזמנה שוב מיד</div>
+          </div>
+        </div>
+      </div>
+      <div class="book-action-bar">
+        <button class="btn-ghost">💬</button>
+        <button class="btn-primary" onclick="pGoTo('p-booking-cal')">הזמיני את מאיה ←</button>
+      </div>
+    </div>
+
+    <!-- PARENT: BOOKING CALENDAR -->
+    <div class="screen" id="p-booking-cal">
+      <div class="pcal-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <button class="back-btn" onclick="pGoTo('p-profile')">←</button>
+          <span style="font-family:'Fraunces',serif;font-size:19px;font-weight:400;color:var(--text)">בחרי תאריך</span>
+        </div>
+        <div class="pcal-sitter-mini">
+          <div class="psm-avatar">👩‍🦰</div>
+          <div>
+            <div class="psm-name">מאיה לוי</div>
+            <div class="psm-sub">₪55/שעה · ציון אמונה 91</div>
+          </div>
+          <div class="emunah-pill" style="margin-right:auto">91</div>
+        </div>
+      </div>
+      <div class="scrollable">
+        <div class="pcal-body">
+          <div class="avail-summary">
+            <div class="avail-summary-text">מאיה <strong id="p-avail-count">זמינה ב-8 ימים</strong> החודש הזה · לחצי על יום ירוק להזמנה</div>
+          </div>
+
+          <!-- Parent Calendar -->
+          <div class="card" style="margin-bottom:14px">
+            <div class="cal-header">
+              <div class="cal-month-nav">
+                <button class="cal-nav-btn" onclick="pCalPrev()">‹</button>
+                <div class="cal-month-label" id="p-cal-month">יוני 2025</div>
+                <button class="cal-nav-btn" onclick="pCalNext()">›</button>
+              </div>
+              <div class="cal-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div>כל היום</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--sage-light);border:1px solid var(--sage-mid)"></div>בוקר</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#FEF3E2;border:1px solid var(--warm)"></div>ערב</div>
+              </div>
+            </div>
+            <div class="cal-grid" id="p-cal-grid"></div>
+          </div>
+
+          <!-- Time slots shown when a day is selected -->
+          <div id="p-time-section" style="display:none">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:9px">
+              <span id="p-selected-day-label">יום רביעי, 14 ביוני</span> — בחרי שעה
+            </div>
+            <div class="time-slots" id="p-time-slots"></div>
+          </div>
+
+          <!-- Booking detail -->
+          <div id="p-booking-detail" style="display:none">
+            <div class="booking-detail-card">
+              <div class="bdc-title">סיכום הזמנה</div>
+              <div class="bdc-row"><span>בייביסיטר</span><span class="bdc-val">מאיה לוי</span></div>
+              <div class="bdc-row"><span>תאריך</span><span class="bdc-val" id="p-bk-date">—</span></div>
+              <div class="bdc-row"><span>שעה</span><span class="bdc-val" id="p-bk-time">—</span></div>
+              <div class="bdc-row"><span>ילד</span><span class="bdc-val">ליאור (3)</span></div>
+              <div class="bdc-row"><span>עלות (3 שעות)</span><span class="bdc-val">₪165</span></div>
+              <div class="bdc-row"><span>סה"כ עם עמלה</span><span class="bdc-val">₪181.50</span></div>
+            </div>
+
+            <div style="margin-bottom:12px">
+              <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:8px">📝 הערות למאיה</div>
+              <textarea style="width:100%;background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:12px;font-size:13px;font-family:'DM Sans',sans-serif;direction:rtl;resize:none;outline:none;color:var(--text)" rows="2" placeholder="שעת שינה, אלרגיות, צעצועים אהובים...">שינה של ליאור ב-8:30. אוהב דינוזאורים 🦕</textarea>
+            </div>
+
+            <button class="btn-primary" onclick="pGoTo('p-confirm')">אשרי הזמנה ←</button>
+            <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">ביטול חינם עד 24 שעות לפני</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARENT: EMERGENCY -->
+    <div class="screen em-screen" id="p-emergency">
+      <div class="em-hero">
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <button class="back-btn" style="background:rgba(255,255,255,.15);color:#fff" onclick="pGoTo('p-home')">←</button>
+        </div>
+        <div class="pulse-ring">🆘</div>
+        <div class="em-title">צריכה מישהי עכשיו?</div>
+        <div class="em-sub">3 בייביסיטרים מאומתות זמינות תוך 2ק"מ</div>
+        <div class="em-timer">זמן הגעה ממוצע: <strong>14 דקות</strong></div>
+      </div>
+      <div class="scrollable">
+        <div class="em-body">
+          <div class="surge-notice">⚡ הזמנה דחופה מוסיפה +25% בונוס לבייביסיטר · מחיר רגיל עבורך</div>
+          <div class="em-card"><div class="em-avatar">👩‍🦰</div><div style="flex:1"><div class="em-name">מאיה לוי</div><div class="em-eta">🚗 ~12 דק׳</div><div class="em-dist">0.4ק"מ · רמת אביב</div></div><div class="emunah-pill">91</div><button class="em-book" onclick="pGoTo('p-confirm')">הזמיני ←</button></div>
+          <div class="em-card"><div class="em-avatar">👩‍🎓</div><div style="flex:1"><div class="em-name">נועה כהן</div><div class="em-eta">🚗 ~18 דק׳</div><div class="em-dist">0.8ק"מ · אבן גבירול</div></div><div class="emunah-pill">97</div><button class="em-book" onclick="pGoTo('p-confirm')">הזמיני ←</button></div>
+          <div class="em-card"><div class="em-avatar">👩</div><div style="flex:1"><div class="em-name">שירה כץ</div><div class="em-eta">🚗 ~22 דק׳</div><div class="em-dist">1.1ק"מ · פלורנטין</div></div><div class="emunah-pill">84</div><button class="em-book" onclick="pGoTo('p-confirm')">הזמיני ←</button></div>
+          <div class="card" style="margin-top:4px">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:9px">🆘 בטיחות במצב חירום</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text2)"><span style="font-size:19px">📍</span><span>אישור GPS עם הגעה נשלח אליך אוטומטית</span></div>
+              <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text2)"><span style="font-size:19px">🛡️</span><span>כל בייביסיטרי החירום עוברות אימות משולש</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARENT: TRUST -->
+    <div class="screen tc-screen" id="p-trust">
+      <div class="tc-header">
+        <button class="back-btn" onclick="pGoTo('p-home')">←</button>
+        <div class="tc-title">מרכז האמון</div>
+      </div>
+      <div class="scrollable"><div class="tc-body">
+        <div class="emunah-big">
+          <div class="emunah-score-big">91</div>
+          <div class="emunah-lbl">ציון אמונה · מאיה לוי</div>
+          <div class="emunah-bar-wrap"><div class="emunah-bar" style="width:91%"></div></div>
+          <div class="emunah-breakdown"><span>זהות 30%</span><span>קהילה 25%</span><span>התנהגות 20%</span><span>AI 15%</span><span>ילדים 10%</span></div>
+        </div>
+        <div class="tp-card"><div class="tp-hdr" onclick="toggleTP(this)"><div class="tp-icon g">🪪</div><div><div class="tp-title">אימות זהות</div><div class="tp-sub">תעודת ממשלה + זיהוי פנים</div></div><div class="tp-status">✓ מאומת</div><div class="tp-expand">›</div></div><div class="tp-body">תעודת זהות ישראלית נסרקה ואומתה. תמונת פנים הותאמה לתמונת הזהות עם זיהוי חיות. אומת על ידי צוות האמון של גן תוך 24 שעות.</div></div>
+        <div class="tp-card"><div class="tp-hdr" onclick="toggleTP(this)"><div class="tp-icon g">🔍</div><div><div class="tp-title">בדיקת רקע</div><div class="tp-sub">תעודת יושר ישראלית</div></div><div class="tp-status">✓ נקי</div><div class="tp-expand">›</div></div><div class="tp-body">תעודת יושר מהמשטרה אומתה. אין עבר פלילי. חודשת אוטומטית מדי שנה.</div></div>
+        <div class="tp-card"><div class="tp-hdr" onclick="toggleTP(this)"><div class="tp-icon a">🏘️</div><div><div class="tp-title">אמון שכונתי</div><div class="tp-sub">12 המלצות בתוך 1ק"מ</div></div><div class="tp-status">✓ חזק</div><div class="tp-expand">›</div></div><div class="tp-body">12 משפחות בתוך 1ק"מ המליצו על מאיה. 8 משפחות הזמינו אותה 3+ פעמים. היא מספר 1 בגרף האמון של רמת אביב.</div></div>
+        <div class="tp-card"><div class="tp-hdr" onclick="toggleTP(this)"><div class="tp-icon g">😊</div><div><div class="tp-title">אות שמחת הילד</div><div class="tp-sub">43 מתוך 47 פגישות: שמח מאוד</div></div><div class="tp-status">✓ 91%</div><div class="tp-expand">›</div></div><div class="tp-body">לאחר כל פגישה הורים מדווחים כיצד הילד הרגיש. 43 מתוך 47 פגישות חזרו עם "שמח מאוד". אין דיווחי "חסר מנוחה" אי פעם.</div></div>
+      </div></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="pGoTo('p-home')"><span class="nav-icon">🏠</span><span class="nav-label">בית</span></div>
+        <div class="nav-item" onclick="pGoTo('p-search')"><span class="nav-icon">🔍</span><span class="nav-label">חיפוש</span></div>
+        <div class="nav-item" onclick="pGoTo('p-emergency')"><span class="nav-icon">🆘</span><span class="nav-label">דחוף</span></div>
+        <div class="nav-item active"><span class="nav-icon">🛡️</span><span class="nav-label">אמון</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span></div>
+      </div>
+    </div>
+
+    <!-- PARENT: CONFIRM -->
+    <div class="screen confirm-screen" id="p-confirm">
+      <div class="confirm-icon">✅</div>
+      <div class="confirm-title">הוזמן!</div>
+      <div class="confirm-sub">מאיה לוי מאושרת לרביעי, 14 ביוני בשעה 19:00. תקבלי התראת GPS כשתגיע.</div>
+      <div class="confirm-detail">
+        <div class="cd-row"><span>בייביסיטר</span><span class="cd-val">מאיה לוי</span></div>
+        <div class="cd-row"><span>תאריך</span><span class="cd-val">ד׳, 14 ביוני</span></div>
+        <div class="cd-row"><span>שעה</span><span class="cd-val">19:00–22:00</span></div>
+        <div class="cd-row"><span>ילד</span><span class="cd-val">ליאור (3)</span></div>
+        <div class="cd-row"><span>סה"כ</span><span class="cd-val">₪181.50</span></div>
+      </div>
+      <div class="gps-notice">📍 תקבלי התראה ברגע שמאיה תגיע לדלת שלך</div>
+      <button class="btn-primary" onclick="pGoTo('p-home')">חזרי לבית</button>
+    </div>
+
+  </div><!-- /parent phone frame -->
+</div><!-- /parent wrap -->
+
+
+<!-- ═══════════════════════════════════════════════
+     SITTER PHONE
+═══════════════════════════════════════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">👩‍🍼 שמרטפית · Sitter View</div>
+  <div class="phone-frame" id="sitter-app">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div style="width:60px"></div>
+      <div class="status-icons"><span>●●● WiFi 🔋</span></div>
+    </div>
+
+    <!-- SITTER: HOME -->
+    <div class="screen active" id="s-home">
+      <div class="sitter-home-header">
+        <div class="sitter-header-top">
+          <div>
+            <div class="sitter-greeting">שלום,</div>
+            <div class="sitter-name-hdr">מאיה 👩‍🦰</div>
+          </div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer">🔔</div>
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer">⚙️</div>
+          </div>
+        </div>
+        <div class="sitter-score-row">
+          <div class="score-pill">ציון אמונה <strong>91</strong></div>
+          <div class="score-pill">השבוע <strong>₪440</strong></div>
+          <div class="score-pill">⭐ <strong>4.97</strong></div>
+        </div>
+      </div>
+      <div class="scrollable"><div class="sitter-body">
+
+        <!-- Availability prompt -->
+        <div style="background:linear-gradient(135deg,var(--warm-light),#FEE9CC);border-radius:var(--r);padding:16px;margin-bottom:14px;border:1px solid rgba(196,123,58,.2);cursor:pointer" onclick="sGoTo('s-calendar')">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:24px">📅</span>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--warm)">עדכני זמינות</div>
+              <div style="font-size:12px;color:var(--text2)">הגדירי את הימים שאת פנויה — הורים יוכלו להזמין</div>
+            </div>
+            <div style="margin-right:auto;font-size:20px;color:var(--warm)">›</div>
+          </div>
+          <div id="s-avail-preview" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        </div>
+
+        <!-- Upcoming bookings -->
+        <div class="upcoming-card">
+          <div class="uc-label">ההזמנות הקרובות שלי</div>
+          <div class="uc-booking">
+            <div class="uc-avatar">👩</div>
+            <div style="flex:1">
+              <div class="uc-family">תמר + ליאור</div>
+              <div class="uc-time">ד׳ 14 ביוני · 19:00–22:00</div>
+            </div>
+            <div class="uc-amount">₪165</div>
+          </div>
+          <div class="uc-booking">
+            <div class="uc-avatar">👨</div>
+            <div style="flex:1">
+              <div class="uc-family">דוד + נועה</div>
+              <div class="uc-time">ה׳ 19 ביוני · 18:00–21:00</div>
+            </div>
+            <div class="uc-amount">₪165</div>
+          </div>
+          <div class="uc-booking">
+            <div class="uc-avatar">👩‍🦱</div>
+            <div style="flex:1">
+              <div class="uc-family">רחל + התאומים</div>
+              <div class="uc-time">ו׳ 20 ביוני · 17:00–22:00</div>
+            </div>
+            <div class="uc-amount">₪275</div>
+          </div>
+        </div>
+
+        <div class="section-hdr"><div class="sec-title">הסטטיסטיקות שלי</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+          <div class="card" style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:28px;color:var(--sage)">₪2,840</div><div style="font-size:11px;color:var(--text3);margin-top:2px">החודש</div></div>
+          <div class="card" style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:28px;color:var(--text)">14</div><div style="font-size:11px;color:var(--text3);margin-top:2px">פגישות</div></div>
+        </div>
+
+        <div class="card" style="background:var(--sage-light);border-color:rgba(61,107,79,.15)">
+          <div style="font-size:12px;font-weight:600;color:var(--sage2);margin-bottom:5px">🤖 AI מציעה לך</div>
+          <div style="font-size:13px;color:var(--sage2);line-height:1.7">שישי ב-17:00 עמוס ב-67% יותר בקשות. אם תוסיפי זמינות לשישי הבא — אנו מעריכים 2-3 הזמנות נוספות. <strong>הוסיפי שישי ←</strong></div>
+        </div>
+      </div></div>
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-label">בית</span><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="sGoTo('s-calendar')"><span class="nav-icon">📅</span><span class="nav-label">זמינות</span></div>
+        <div class="nav-item"><span class="nav-icon">💬</span><span class="nav-label">הודעות</span></div>
+        <div class="nav-item" onclick="sGoTo('s-earnings')"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-label">פרופיל</span></div>
+      </div>
+    </div>
+
+    <!-- SITTER: CALENDAR / AVAILABILITY -->
+    <div class="screen" id="s-calendar">
+      <div class="scal-screen-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <button class="back-btn" onclick="sGoTo('s-home')">←</button>
+          <div>
+            <div class="scal-title">הזמינות שלי</div>
+            <div class="scal-sub">הגדירי ימים שאת פנויה לטיפול</div>
+          </div>
+        </div>
+      </div>
+      <div class="scrollable"><div class="scal-body">
+
+        <!-- Month navigation + grid -->
+        <div class="card" style="margin-bottom:12px">
+          <div class="cal-header">
+            <div class="cal-month-nav">
+              <button class="cal-nav-btn" onclick="sCalPrev()">‹</button>
+              <div class="cal-month-label" id="s-cal-month">יוני 2025</div>
+              <button class="cal-nav-btn" onclick="sCalNext()">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="s-cal-grid"></div>
+          <div class="cal-legend" style="margin-top:10px">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div>כל היום</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--sage-light);border:1px solid var(--sage-mid)"></div>בוקר</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#FEF3E2;border:1px solid #E8A265"></div>ערב</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red-light);border:1px solid var(--red)"></div>הוזמן</div>
+          </div>
+        </div>
+
+        <!-- What type of availability? -->
+        <div id="s-day-editor" style="display:none">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:9px">
+            <span id="s-editing-label">יום ד׳, 14 ביוני</span> — בחרי סוג זמינות
+          </div>
+          <div class="day-type-picker">
+            <div class="dtp-card full" onclick="selectDayType(this,'full')" id="dtp-full">
+              <div class="dtp-icon">☀️</div>
+              <div class="dtp-label">כל היום</div>
+              <div class="dtp-time">09:00–22:00</div>
+            </div>
+            <div class="dtp-card morn" onclick="selectDayType(this,'morn')" id="dtp-morn">
+              <div class="dtp-icon">🌅</div>
+              <div class="dtp-label">בוקר</div>
+              <div class="dtp-time">09:00–14:00</div>
+            </div>
+            <div class="dtp-card eve" onclick="selectDayType(this,'eve')" id="dtp-eve">
+              <div class="dtp-icon">🌙</div>
+              <div class="dtp-label">ערב</div>
+              <div class="dtp-time">17:00–22:00</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onclick="confirmDayType()" style="flex:1;background:var(--sage);color:#fff;border:none;border-radius:25px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">הוסיפי יום זה ✓</button>
+            <button onclick="clearDay()" style="background:var(--red-light);color:var(--red);border:none;border-radius:25px;padding:12px 14px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif">הסירי</button>
+          </div>
+        </div>
+
+        <!-- Save strip -->
+        <div class="save-strip" id="s-save-strip" style="display:none">
+          <div>
+            <div class="save-strip-text">ימים שנבחרו</div>
+            <div class="save-strip-count" id="s-save-count">0 ימים</div>
+          </div>
+          <button class="save-strip-btn" onclick="saveAvailability()">שמרי ✓</button>
+        </div>
+
+        <!-- Added days list -->
+        <div id="s-added-days" style="margin-top:4px"></div>
+
+      </div></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="sGoTo('s-home')"><span class="nav-icon">🏠</span><span class="nav-label">בית</span></div>
+        <div class="nav-item active"><span class="nav-icon">📅</span><span class="nav-label">זמינות</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">💬</span><span class="nav-label">הודעות</span></div>
+        <div class="nav-item" onclick="sGoTo('s-earnings')"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-label">פרופיל</span></div>
+      </div>
+    </div>
+
+    <!-- SITTER: EARNINGS -->
+    <div class="screen" id="s-earnings">
+      <div class="earn-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <button class="back-btn" style="background:rgba(255,255,255,.15);color:#fff" onclick="sGoTo('s-home')">←</button>
+          <div style="font-size:12px;color:rgba(255,255,255,.45)">מאיה לוי · בייביסיטר</div>
+        </div>
+        <div class="earn-title">החודש הזה</div>
+        <div class="earn-amount">₪2,840</div>
+        <div class="earn-period">יוני 2025 · 14 פגישות</div>
+      </div>
+      <div class="earn-stats">
+        <div class="es"><div class="es-num">14</div><div class="es-lbl">פגישות</div></div>
+        <div class="es"><div class="es-num">4.9★</div><div class="es-lbl">דירוג ממוצע</div></div>
+        <div class="es"><div class="es-num">₪203</div><div class="es-lbl">פגישה ממוצעת</div></div>
+      </div>
+      <div class="scrollable"><div class="earn-body">
+        <div class="earn-chart">
+          <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:9px">הכנסות שבועיות</div>
+          <div class="chart-bars">
+            <div class="chart-bar" style="height:40%"></div><div class="chart-bar" style="height:60%"></div>
+            <div class="chart-bar" style="height:55%"></div><div class="chart-bar active" style="height:85%"></div>
+            <div class="chart-bar" style="height:70%"></div><div class="chart-bar" style="height:45%"></div>
+            <div class="chart-bar" style="height:90%"></div>
+          </div>
+          <div class="chart-labels">
+            <div class="chart-label">ש1</div><div class="chart-label">ש2</div><div class="chart-label">ש3</div>
+            <div class="chart-label">ש4</div><div class="chart-label">ש5</div><div class="chart-label">ש6</div><div class="chart-label">ש7</div>
+          </div>
+        </div>
+        <div class="payout-card">
+          <div style="font-size:22px">💳</div>
+          <div style="flex:1"><div class="payout-lbl">₪2,840 מוכן למשיכה</div><div class="payout-sub">העבירי ל-Bit או חשבון בנק</div></div>
+          <button class="payout-btn">משכי</button>
+        </div>
+        <div class="section-hdr"><div class="sec-title">פגישות אחרונות</div></div>
+        <div class="tr-item"><div class="tr-icon">👩</div><div style="flex:1"><div class="tr-name">תמר + ליאור</div><div class="tr-date">14 ביוני · 3ש׳</div></div><div class="tr-amount">+₪165</div></div>
+        <div class="tr-item"><div class="tr-icon">👨</div><div style="flex:1"><div class="tr-name">דוד + נועה</div><div class="tr-date">11 ביוני · 4ש׳</div></div><div class="tr-amount">+₪220</div></div>
+        <div class="tr-item"><div class="tr-icon">🆘</div><div style="flex:1"><div class="tr-name">הזמנת חירום</div><div class="tr-date">7 ביוני · 2ש׳</div></div><div class="tr-amount" style="color:var(--warm)">+₪138</div></div>
+        <div style="background:var(--sage-light);border-radius:var(--r2);padding:13px;margin-top:8px;border:1px solid rgba(61,107,79,.15)">
+          <div style="font-size:12px;font-weight:600;color:var(--sage2);margin-bottom:4px">ציון האמונה שלי: 84 → 87 ⬆️</div>
+          <div style="font-size:12px;color:var(--sage2);line-height:1.7">השגת 3 נקודות החודש. 2 המלצות שכונתיות חדשות + 100% הזמנות חוזרות. משפחות בפלורנטין מגלות את הפרופיל שלך.</div>
+        </div>
+      </div></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="sGoTo('s-home')"><span class="nav-icon">🏠</span><span class="nav-label">בית</span></div>
+        <div class="nav-item" onclick="sGoTo('s-calendar')"><span class="nav-icon">📅</span><span class="nav-label">זמינות</span></div>
+        <div class="nav-item"><span class="nav-icon">💬</span><span class="nav-label">הודעות</span></div>
+        <div class="nav-item active"><span class="nav-icon">💰</span><span class="nav-label">הכנסות</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-label">פרופיל</span></div>
+      </div>
+    </div>
+
+  </div><!-- /sitter phone frame -->
+</div><!-- /sitter wrap -->
+
+</div><!-- /outer -->
+
+<script>
+// ══════════════════════════════════════════
+// SHARED STATE — availability data flows from sitter → parent
+// ══════════════════════════════════════════
+// Format: { "YYYY-M-D": "full"|"morn"|"eve"|"booked" }
+const availData = {};
+
+// Pre-seed some days so parent sees data immediately
+const now = new Date();
+const y = now.getFullYear(), m = now.getMonth();
+function seedDay(d, t){ availData[`${y}-${m}-${d}`] = t; }
+[3,6,7,10,11,14,17,18,21,24,25,28].forEach(d => seedDay(d,'full'));
+[4,8,13,22,26].forEach(d => seedDay(d,'morn'));
+[5,9,16,23,27].forEach(d => seedDay(d,'eve'));
+[3,7,10].forEach(d => seedDay(d,'booked')); // already booked
+
+// ── NAVIGATION ──
+function pGoTo(id){
+  document.querySelectorAll('#parent-app .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  if(id==='p-booking-cal') renderParentCal();
+}
+function sGoTo(id){
+  document.querySelectorAll('#sitter-app .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  if(id==='s-calendar') renderSitterCal();
+  if(id==='s-home') updateSitterHomePreview();
+}
+
+// ══════════════════════════════════════════
+// CALENDAR ENGINE
+// ══════════════════════════════════════════
+const HE_MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const HE_DAYS_SHORT = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const HE_DAYS_LONG = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const MONTH_NAMES_LONG = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+let sCalYear = now.getFullYear(), sCalMonth = now.getMonth();
+let pCalYear = now.getFullYear(), pCalMonth = now.getMonth();
+let sEditingKey = null, sSelectedType = null;
+let pSelectedKey = null, pSelectedTime = null;
+
+function calKey(y,m,d){ return `${y}-${m}-${d}`; }
+
+function buildCalGrid(gridId, year, month, clickFn, renderCell){
+  const grid = document.getElementById(gridId);
+  if(!grid) return;
+  grid.innerHTML = '';
+  // day names header
+  HE_DAYS_SHORT.forEach(d=>{
+    const n = document.createElement('div');
+    n.className = 'cal-day-name';
+    n.textContent = d;
+    grid.appendChild(n);
+  });
+  const firstDay = new Date(year, month, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  // empty cells
+  for(let i=0;i<firstDay;i++){
+    const e=document.createElement('div'); e.className='cal-cell empty'; grid.appendChild(e);
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    cell.textContent = d;
+    const key = calKey(year,month,d);
+    const isPast = new Date(year,month,d) < new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const isToday = year===today.getFullYear() && month===today.getMonth() && d===today.getDate();
+    if(isToday) cell.classList.add('today');
+    if(isPast){ cell.classList.add('past'); grid.appendChild(cell); continue; }
+    renderCell(cell, key, d);
+    cell.addEventListener('click', ()=>clickFn(key, d, year, month));
+    grid.appendChild(cell);
+  }
+}
+
+// ── SITTER CALENDAR ──
+function renderSitterCal(){
+  document.getElementById('s-cal-month').textContent = `${HE_MONTHS[sCalMonth]} ${sCalYear}`;
+  buildCalGrid('s-cal-grid', sCalYear, sCalMonth, sitterCellClick, (cell,key,d)=>{
+    const t = availData[key];
+    if(t==='full') cell.classList.add('avail-full');
+    else if(t==='morn') cell.classList.add('avail-morn');
+    else if(t==='eve') cell.classList.add('avail-eve');
+    else if(t==='booked'){ cell.classList.add('avail-full'); const dot=document.createElement('div'); dot.className='cal-dot'; dot.style.background='#fff'; cell.appendChild(dot); }
+    if(sEditingKey===key) cell.style.outline='2px solid var(--warm)';
+  });
+  updateSaveStrip();
+}
+
+function sitterCellClick(key, d, y, m){
+  sEditingKey = key;
+  sSelectedType = availData[key] || null;
+  const dayOfWeek = new Date(y,m,d).getDay();
+  document.getElementById('s-editing-label').textContent = `יום ${HE_DAYS_LONG[dayOfWeek]}, ${d} ב${HE_MONTHS[m]}`;
+  document.getElementById('s-day-editor').style.display = 'block';
+  // reset type selection visually
+  ['full','morn','eve'].forEach(t=>{
+    const el = document.getElementById('dtp-'+t);
+    el.classList.remove('selected');
+  });
+  if(sSelectedType && sSelectedType!=='booked'){
+    document.getElementById('dtp-'+sSelectedType)?.classList.add('selected');
+  }
+  renderSitterCal();
+}
+
+function selectDayType(el, type){
+  ['full','morn','eve'].forEach(t => document.getElementById('dtp-'+t).classList.remove('selected'));
+  el.classList.add('selected');
+  sSelectedType = type;
+}
+
+function confirmDayType(){
+  if(!sEditingKey || !sSelectedType) return;
+  availData[sEditingKey] = sSelectedType;
+  sEditingKey = null;
+  document.getElementById('s-day-editor').style.display='none';
+  renderSitterCal();
+  renderAddedDaysList();
+  updateSaveStrip();
+  updateSitterHomePreview();
+  // Sync parent calendar immediately
+  renderParentCal();
+}
+
+function clearDay(){
+  if(!sEditingKey) return;
+  if(availData[sEditingKey]==='booked'){ alert('הזמנה זו כבר אושרה ואינה ניתנת לשינוי'); return; }
+  delete availData[sEditingKey];
+  sEditingKey = null;
+  document.getElementById('s-day-editor').style.display='none';
+  renderSitterCal();
+  renderAddedDaysList();
+  updateSaveStrip();
+  updateSitterHomePreview();
+  renderParentCal();
+}
+
+function renderAddedDaysList(){
+  const container = document.getElementById('s-added-days');
+  if(!container) return;
+  const entries = Object.entries(availData).filter(([k,v])=>v!=='booked').sort(([a],[b])=>a.localeCompare(b));
+  if(entries.length===0){ container.innerHTML=''; return; }
+  const typeLabel = {full:'כל היום', morn:'בוקר', eve:'ערב'};
+  const typeClass = {full:'full', morn:'morn', eve:'eve'};
+  container.innerHTML = `<div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">הימים שהגדרת</div>` +
+    entries.map(([key,type])=>{
+      const [y,m,d] = key.split('-').map(Number);
+      const dow = new Date(y,m,d).getDay();
+      const label = `יום ${HE_DAYS_LONG[dow]}, ${d} ב${HE_MONTHS[m]}`;
+      return `<div class="added-day-row">
+        <div class="adr-date">${label}</div>
+        <div class="adr-type ${typeClass[type]}">${typeLabel[type]}</div>
+        <button class="adr-remove" onclick="removeDay('${key}')">✕</button>
+      </div>`;
+    }).join('');
+}
+
+function removeDay(key){
+  if(availData[key]==='booked'){ alert('לא ניתן להסיר פגישה מוזמנת'); return; }
+  delete availData[key];
+  renderSitterCal();
+  renderAddedDaysList();
+  updateSaveStrip();
+  updateSitterHomePreview();
+  renderParentCal();
+}
+
+function updateSaveStrip(){
+  const count = Object.values(availData).filter(v=>v!=='booked').length;
+  const strip = document.getElementById('s-save-strip');
+  const countEl = document.getElementById('s-save-count');
+  if(strip && countEl){
+    strip.style.display = count>0 ? 'flex' : 'none';
+    countEl.textContent = `${count} ימים`;
+  }
+}
+
+function saveAvailability(){
+  const count = Object.values(availData).filter(v=>v!=='booked').length;
+  // visual feedback
+  const btn = document.querySelector('#s-save-strip .save-strip-btn');
+  if(btn){ btn.textContent='נשמר ✓'; btn.style.background='var(--sage2)'; setTimeout(()=>{ btn.textContent='שמרי ✓'; btn.style.background=''; },2000); }
+  renderAddedDaysList();
+  updateSitterHomePreview();
+  renderParentCal();
+}
+
+function updateSitterHomePreview(){
+  const preview = document.getElementById('s-avail-preview');
+  if(!preview) return;
+  const entries = Object.entries(availData).filter(([k,v])=>v!=='booked').slice(0,6);
+  const typeColors = {full:'var(--sage)',morn:'var(--sage-light)',eve:'#FEF3E2'};
+  const typeBorder = {full:'transparent',morn:'var(--sage-mid)',eve:'var(--warm2)'};
+  preview.innerHTML = entries.map(([key,type])=>{
+    const [y,m,d] = key.split('-').map(Number);
+    const dow = new Date(y,m,d).getDay();
+    const bg = {full:'var(--sage)',morn:'var(--sage-light)',eve:'#FEF3E2'}[type];
+    const col = {full:'#fff',morn:'var(--sage2)',eve:'var(--warm)'}[type];
+    return `<div style="background:${bg};color:${col};font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px">${HE_DAYS_SHORT[dow]} ${d}</div>`;
+  }).join('') + (entries.length===0?'<div style="font-size:12px;color:var(--text3)">לא הגדרת ימים עדיין — לחצי להוספה</div>':'');
+}
+
+function sCalPrev(){ if(sCalMonth===0){sCalMonth=11;sCalYear--;}else sCalMonth--; renderSitterCal(); }
+function sCalNext(){ if(sCalMonth===11){sCalMonth=0;sCalYear++;}else sCalMonth++; renderSitterCal(); }
+
+// ── PARENT CALENDAR ──
+function renderParentCal(){
+  const label = document.getElementById('p-cal-month');
+  if(label) label.textContent = `${HE_MONTHS[pCalMonth]} ${pCalYear}`;
+  const avCount = Object.values(availData).filter(v=>v==='full'||v==='morn'||v==='eve').length;
+  const countEl = document.getElementById('p-avail-count');
+  if(countEl) countEl.textContent = `זמינה ב-${avCount} ימים`;
+
+  buildCalGrid('p-cal-grid', pCalYear, pCalMonth, parentCellClick, (cell,key,d)=>{
+    const t = availData[key];
+    if(t==='booked'){ cell.classList.add('booked'); return; }
+    if(t==='full') cell.classList.add('has-avail');
+    else if(t==='morn') cell.classList.add('avail-morn');
+    else if(t==='eve') cell.classList.add('avail-eve');
+    if(pSelectedKey===key) cell.classList.add('selected-day');
+  });
+}
+
+function parentCellClick(key, d, y, m){
+  const t = availData[key];
+  if(!t || t==='booked') return;
+  pSelectedKey = key;
+  pSelectedTime = null;
+  const dow = new Date(y,m,d).getDay();
+  document.getElementById('p-selected-day-label').textContent = `יום ${HE_DAYS_LONG[dow]}, ${d} ב${HE_MONTHS[m]}`;
+  document.getElementById('p-bk-date').textContent = `${HE_DAYS_LONG[dow]}, ${d} ב${HE_MONTHS[m]}`;
+
+  const tsSection = document.getElementById('p-time-section');
+  const bdSection = document.getElementById('p-booking-detail');
+  tsSection.style.display = 'block';
+  bdSection.style.display = 'none';
+
+  renderTimeSlots(t);
+  renderParentCal();
+  // scroll into view
+  setTimeout(()=>tsSection.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+function renderTimeSlots(availType){
+  const container = document.getElementById('p-time-slots');
+  if(!container) return;
+  const allSlots = [
+    {time:'09:00',label:'בוקר',types:['full','morn']},
+    {time:'10:00',label:'בוקר',types:['full','morn']},
+    {time:'12:00',label:'צהריים',types:['full','morn']},
+    {time:'15:00',label:'אחה"צ',types:['full']},
+    {time:'17:00',label:'ערב',types:['full','eve']},
+    {time:'18:00',label:'ערב',types:['full','eve']},
+    {time:'19:00',label:'ערב',types:['full','eve']},
+    {time:'20:00',label:'לילה',types:['full','eve']},
+    {time:'21:00',label:'לילה',types:['full']},
+  ];
+  container.innerHTML = allSlots.map(s=>{
+    const avail = s.types.includes(availType);
+    return `<div class="ts-chip ${avail?'available':''}" onclick="selectTime(this,'${s.time}','${s.label}')">
+      <div class="ts-time">${s.time}</div>
+      <div class="ts-label">${s.label}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectTime(el, time, label){
+  if(!el.classList.contains('available')) return;
+  document.querySelectorAll('#p-time-slots .ts-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  pSelectedTime = time;
+  document.getElementById('p-bk-time').textContent = `${time}–${addHours(time,3)}`;
+  document.getElementById('p-booking-detail').style.display = 'block';
+  setTimeout(()=>document.getElementById('p-booking-detail').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+function addHours(t, h){
+  const [hh,mm] = t.split(':').map(Number);
+  return `${String(hh+h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function pCalPrev(){ if(pCalMonth===0){pCalMonth=11;pCalYear--;}else pCalMonth--; renderParentCal(); }
+function pCalNext(){ if(pCalMonth===11){pCalMonth=0;pCalYear++;}else pCalMonth++; renderParentCal(); }
+
+// ── TRUST ACCORDION ──
+function toggleTP(hdr){
+  const body = hdr.nextElementSibling;
+  const arrow = hdr.querySelector('.tp-expand');
+  body.classList.toggle('open');
+  if(arrow) arrow.style.transform = body.classList.contains('open')?'rotate(90deg)':'';
+}
+
+// ── VOICE WAVEFORM ──
+function buildWaveform(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const heights=[18,32,52,26,58,44,68,28,48,64,22,72,38,54,19,65,31,56,44,68,23,60,36,50,27,76,40,34,63,21];
+  heights.forEach(h=>{
+    const b=document.createElement('div'); b.className='wave-bar'; b.style.height=h+'px'; el.appendChild(b);
+  });
+}
+buildWaveform('p-waveform');
+
+let voiceIntervals={};
+function playVoice(prefix){
+  const btn=document.getElementById(prefix+'-play-btn');
+  const bars=document.querySelectorAll('#'+prefix+'-waveform .wave-bar');
+  if(voiceIntervals[prefix]){
+    clearInterval(voiceIntervals[prefix]); delete voiceIntervals[prefix];
+    btn.textContent='▶'; bars.forEach(b=>b.style.background='var(--sage-mid)');
+  } else {
+    btn.textContent='⏸';
+    voiceIntervals[prefix]=setInterval(()=>{
+      bars.forEach(b=>{ b.style.height=(15+Math.random()*65)+'px'; b.style.background=`hsl(${140+Math.random()*20},40%,${50+Math.random()*20}%)`; });
+    },110);
+  }
+}
+
+// ── INIT ──
+renderSitterCal();
+renderAddedDaysList();
+updateSaveStrip();
+updateSitterHomePreview();
+renderParentCal();
+</script>
+</body>
+</html>
